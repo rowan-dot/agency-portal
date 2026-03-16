@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: false, error: "Vul alle velden in" }, { status: 400 });
   }
 
-  const user = findUserByEmail(email);
+  const user = await findUserByEmail(email);
   if (!user || !bcrypt.compareSync(password, user.password)) {
     return NextResponse.json({ success: false, error: "Onjuist e-mailadres of wachtwoord" }, { status: 401 });
   }

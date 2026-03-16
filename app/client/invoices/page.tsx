@@ -14,7 +14,7 @@ export default async function ClientInvoicesPage() {
   const session = await getSessionUser();
   if (!session) return null;
 
-  const invoices = getInvoicesByClient(session.id).reverse();
+  const invoices = (await getInvoicesByClient(session.id)).reverse();
 
   const openAmount = invoices
     .filter((i) => i.status === "sent" || i.status === "overdue")
@@ -75,7 +75,7 @@ export default async function ClientInvoicesPage() {
                     <span className={`badge-${inv.status}`}>{statusLabel[inv.status]}</span>
                   </td>
                   <td className="py-3 text-right">
-                    <Link href={`/client/invoices/${inv.id}`} className="text-blue-600 hover:underline text-xs">
+                    <Link href={`/client/invoices/${inv.id}`} className="text-orange-600 hover:underline text-xs">
                       Bekijken
                     </Link>
                   </td>

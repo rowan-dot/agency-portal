@@ -9,7 +9,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   }
 
   const { id } = await params;
-  const user = findUserById(Number(id));
+  const user = await findUserById(Number(id));
   if (!user || user.role !== "client") {
     return NextResponse.json({ success: false, error: "Klant niet gevonden" }, { status: 404 });
   }
@@ -26,7 +26,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
   const { id } = await params;
   const body = await req.json();
-  const updated = updateUser(Number(id), body);
+  const updated = await updateUser(Number(id), body);
   if (!updated) return NextResponse.json({ success: false, error: "Klant niet gevonden" }, { status: 404 });
 
   const { password: _pw, ...safe } = updated;
@@ -40,7 +40,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   }
 
   const { id } = await params;
-  const ok = deleteUser(Number(id));
+  const ok = await deleteUser(Number(id));
   if (!ok) return NextResponse.json({ success: false, error: "Klant niet gevonden" }, { status: 404 });
 
   return NextResponse.json({ success: true });

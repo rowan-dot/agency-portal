@@ -7,7 +7,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   if (!session) return NextResponse.json({ success: false }, { status: 401 });
 
   const { id } = await params;
-  const invoice = findInvoiceById(Number(id));
+  const invoice = await findInvoiceById(Number(id));
   if (!invoice) return NextResponse.json({ success: false, error: "Factuur niet gevonden" }, { status: 404 });
 
   if (session.role === "client" && invoice.client_id !== session.id) {
@@ -38,7 +38,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     body.total = subtotal + body.tax_amount;
   }
 
-  const updated = updateInvoice(Number(id), body);
+  const updated = await updateInvoice(Number(id), body);
   if (!updated) return NextResponse.json({ success: false, error: "Factuur niet gevonden" }, { status: 404 });
 
   return NextResponse.json({ success: true, invoice: updated });
@@ -51,7 +51,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   }
 
   const { id } = await params;
-  const ok = deleteInvoice(Number(id));
+  const ok = await deleteInvoice(Number(id));
   if (!ok) return NextResponse.json({ success: false, error: "Factuur niet gevonden" }, { status: 404 });
 
   return NextResponse.json({ success: true });

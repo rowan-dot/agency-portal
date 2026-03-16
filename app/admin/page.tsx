@@ -19,11 +19,11 @@ function statusLabel(s: string) {
   return map[s] ?? s;
 }
 
-export default function AdminDashboard() {
-  const stats = getDashboardStats();
-  const clients = getAllClients();
-  const projects = getAllProjects().slice(-5).reverse();
-  const invoices = getAllInvoices()
+export default async function AdminDashboard() {
+  const stats = await getDashboardStats();
+  const clients = await getAllClients();
+  const projects = (await getAllProjects()).slice(-5).reverse();
+  const invoices = (await getAllInvoices())
     .filter((i) => i.status === "sent" || i.status === "overdue")
     .slice(0, 5);
 
@@ -86,7 +86,7 @@ export default function AdminDashboard() {
         <div className="card">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-semibold text-slate-800">Recente Projecten</h2>
-            <Link href="/admin/projects" className="text-blue-600 text-sm hover:underline">
+            <Link href="/admin/projects" className="text-orange-600 text-sm hover:underline">
               Alle projecten
             </Link>
           </div>
@@ -111,7 +111,7 @@ export default function AdminDashboard() {
         <div className="card">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-semibold text-slate-800">Openstaande Facturen</h2>
-            <Link href="/admin/invoices" className="text-blue-600 text-sm hover:underline">
+            <Link href="/admin/invoices" className="text-orange-600 text-sm hover:underline">
               Alle facturen
             </Link>
           </div>

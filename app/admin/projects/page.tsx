@@ -88,7 +88,7 @@ export default function ProjectsPage() {
             onClick={() => setFilter(o.value)}
             className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
               filter === o.value
-                ? "bg-blue-600 text-white"
+                ? "bg-orange-500 text-white"
                 : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
             }`}
           >
@@ -123,7 +123,7 @@ export default function ProjectsPage() {
                     href={p.website_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-blue-500 hover:underline truncate block mt-0.5"
+                    className="text-xs text-orange-500 hover:underline truncate block mt-0.5"
                   >
                     {p.website_url}
                   </a>
@@ -140,7 +140,7 @@ export default function ProjectsPage() {
                 <select
                   value={p.status}
                   onChange={(e) => changeStatus(p.id, e.target.value)}
-                  className="text-xs border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="text-xs border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-500"
                 >
                   {statusOptions.map((o) => (
                     <option key={o.value} value={o.value}>{o.label}</option>
@@ -149,7 +149,7 @@ export default function ProjectsPage() {
 
                 <Link
                   href={`/admin/projects/${p.id}`}
-                  className="text-blue-600 hover:underline text-xs"
+                  className="text-orange-600 hover:underline text-xs"
                 >
                   Bewerken
                 </Link>

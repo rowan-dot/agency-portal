@@ -17,13 +17,13 @@ export async function GET(req: NextRequest) {
   if (session.role === "admin") {
     const withId = url.searchParams.get("with");
     if (withId) {
-      const msgs = getMessagesBetween(session.id, Number(withId));
-      markMessagesRead(session.id, Number(withId));
+      const msgs = await getMessagesBetween(session.id, Number(withId));
+      await markMessagesRead(session.id, Number(withId));
       return NextResponse.json({ success: true, messages: msgs });
     }
     // Return list of clients with last message
-    const clients = getAllClients();
-    const allMsgs = getAllMessages();
+    const clients = await getAllClients();
+    const allMsgs = await getAllMessages();
     const threads = clients.map((c) => {
       const msgs = allMsgs
         .filter(
@@ -46,8 +46,8 @@ export async function GET(req: NextRequest) {
   } else {
     // Client: get messages with admin (id 1)
     const adminId = 1;
-    const msgs = getMessagesBetween(session.id, adminId);
-    markMessagesRead(session.id, adminId);
+    const msgs = await getMessagesBetween(session.id, adminId);
+    await markMessagesRead(session.id, adminId);
     return NextResponse.json({ success: true, messages: msgs });
   }
 }
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
 
   const toId = session.role === "client" ? 1 : Number(to_id);
 
-  const message = createMessage({
+  const message = await createMessage({
     from_id: session.id,
     to_id: toId,
     content: content.trim(),

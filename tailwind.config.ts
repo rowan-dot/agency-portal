@@ -10,8 +10,8 @@ const config: Config = {
     extend: {
       colors: {
         sidebar: "#0f172a",
-        primary: "#1e40af",
-        accent: "#3b82f6",
+        primary: "#ea580c",
+        accent: "#f97316",
       },
     },
   },

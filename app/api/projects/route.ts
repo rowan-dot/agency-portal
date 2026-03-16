@@ -8,8 +8,8 @@ export async function GET(req: NextRequest) {
 
   const projects =
     session.role === "admin"
-      ? getAllProjects()
-      : getProjectsByClient(session.id);
+      ? await getAllProjects()
+      : await getProjectsByClient(session.id);
 
   return NextResponse.json({ success: true, projects });
 }
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: false, error: "Klant en projectnaam zijn verplicht" }, { status: 400 });
   }
 
-  const project = createProject({
+  const project = await createProject({
     client_id: Number(client_id),
     name,
     description,

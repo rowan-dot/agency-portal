@@ -8,6 +8,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ success: false }, { status: 401 });
   }
 
-  const stats = getDashboardStats();
+  const stats = await getDashboardStats();
   return NextResponse.json({ success: true, stats });
 }

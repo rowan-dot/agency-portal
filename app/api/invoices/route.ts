@@ -8,8 +8,8 @@ export async function GET(req: NextRequest) {
 
   const invoices =
     session.role === "admin"
-      ? getAllInvoices()
-      : getInvoicesByClient(session.id);
+      ? await getAllInvoices()
+      : await getInvoicesByClient(session.id);
 
   return NextResponse.json({ success: true, invoices });
 }
@@ -34,9 +34,9 @@ export async function POST(req: NextRequest) {
   const tax_amount = (subtotal * tax_rate) / 100;
   const total = subtotal + tax_amount;
 
-  const invoice = createInvoice({
+  const invoice = await createInvoice({
     client_id: Number(client_id),
-    invoice_number: nextInvoiceNumber(),
+    invoice_number: await nextInvoiceNumber(),
     items,
     subtotal,
     tax_rate,

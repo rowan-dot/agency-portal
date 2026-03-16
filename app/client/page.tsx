@@ -24,8 +24,8 @@ export default async function ClientDashboard() {
   const session = await getSessionUser();
   if (!session) return null;
 
-  const projects = getProjectsByClient(session.id);
-  const invoices = getInvoicesByClient(session.id);
+  const projects = await getProjectsByClient(session.id);
+  const invoices = await getInvoicesByClient(session.id);
 
   const activeProjects = projects.filter((p) => p.status !== "completed");
   const openInvoices = invoices.filter((i) => i.status === "sent" || i.status === "overdue");
@@ -82,7 +82,7 @@ export default async function ClientDashboard() {
         <div className="card">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-semibold text-slate-800">Mijn Projecten</h2>
-            <Link href="/client/projects" className="text-blue-600 text-sm hover:underline">
+            <Link href="/client/projects" className="text-orange-600 text-sm hover:underline">
               Alle projecten
             </Link>
           </div>
@@ -100,7 +100,7 @@ export default async function ClientDashboard() {
                   <div>
                     <p className="text-sm font-medium text-slate-800">{p.name}</p>
                     {p.website_url && (
-                      <p className="text-xs text-blue-500 truncate max-w-xs">{p.website_url}</p>
+                      <p className="text-xs text-orange-500 truncate max-w-xs">{p.website_url}</p>
                     )}
                   </div>
                   <span className={`badge-${p.status}`}>{projectStatusLabel[p.status]}</span>
@@ -114,7 +114,7 @@ export default async function ClientDashboard() {
         <div className="card">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-semibold text-slate-800">Recente Facturen</h2>
-            <Link href="/client/invoices" className="text-blue-600 text-sm hover:underline">
+            <Link href="/client/invoices" className="text-orange-600 text-sm hover:underline">
               Alle facturen
             </Link>
           </div>

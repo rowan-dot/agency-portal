@@ -19,7 +19,7 @@ export default async function ClientProjectDetailPage({ params }: { params: Prom
   if (!session) redirect("/");
 
   const { id } = await params;
-  const project = findProjectById(Number(id));
+  const project = await findProjectById(Number(id));
   if (!project || project.client_id !== session.id) notFound();
 
   const steps = ["Planning", "In uitvoering", "Review", "Afgerond"];
@@ -45,7 +45,7 @@ export default async function ClientProjectDetailPage({ params }: { params: Prom
         <div className="relative">
           <div className="absolute top-4 left-0 right-0 h-0.5 bg-slate-200">
             <div
-              className="h-full bg-blue-500 transition-all"
+              className="h-full bg-orange-500 transition-all"
               style={{ width: `${((currentStep - 1) / 3) * 100}%` }}
             />
           </div>
@@ -59,9 +59,9 @@ export default async function ClientProjectDetailPage({ params }: { params: Prom
                   <div
                     className={`w-8 h-8 rounded-full flex items-center justify-center z-10 border-2 transition-all ${
                       done
-                        ? "bg-blue-600 border-blue-600 text-white"
+                        ? "bg-orange-500 border-orange-500 text-white"
                         : active
-                        ? "bg-white border-blue-600 text-blue-600"
+                        ? "bg-white border-orange-500 text-orange-600"
                         : "bg-white border-slate-300 text-slate-400"
                     }`}
                   >
@@ -75,7 +75,7 @@ export default async function ClientProjectDetailPage({ params }: { params: Prom
                   </div>
                   <p
                     className={`text-xs mt-2 font-medium ${
-                      active ? "text-blue-600" : done ? "text-slate-500" : "text-slate-400"
+                      active ? "text-orange-600" : done ? "text-slate-500" : "text-slate-400"
                     }`}
                   >
                     {step}
@@ -137,7 +137,7 @@ export default async function ClientProjectDetailPage({ params }: { params: Prom
                 href={project.website_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 text-xs hover:underline"
+                className="text-orange-600 text-xs hover:underline"
               >
                 Openen
               </a>

@@ -93,7 +93,7 @@ export default function ClientsPage() {
                       <div className="flex items-center gap-2 justify-end">
                         <Link
                           href={`/admin/clients/${c.id}`}
-                          className="text-blue-600 hover:underline text-xs"
+                          className="text-orange-600 hover:underline text-xs"
                         >
                           Bewerken
                         </Link>

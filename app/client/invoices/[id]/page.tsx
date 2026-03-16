@@ -17,11 +17,11 @@ export default async function ClientInvoiceDetailPage({ params }: { params: Prom
   if (!session) redirect("/");
 
   const { id } = await params;
-  const invoice = findInvoiceById(Number(id));
+  const invoice = await findInvoiceById(Number(id));
   if (!invoice || invoice.client_id !== session.id) notFound();
 
-  const client = findUserById(invoice.client_id);
-  const agencyName = process.env.NEXT_PUBLIC_AGENCY_NAME ?? "WebBureau";
+  const client = await findUserById(invoice.client_id);
+  const agencyName = process.env.NEXT_PUBLIC_AGENCY_NAME ?? "WebTijger";
 
   return (
     <>

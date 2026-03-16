@@ -7,7 +7,7 @@ export default async function ClientLayout({ children }: { children: React.React
   const session = await getSessionUser();
   if (!session || session.role !== "client") redirect("/");
 
-  const user = findUserById(session.id);
+  const user = await findUserById(session.id);
 
   return (
     <div className="flex min-h-screen">

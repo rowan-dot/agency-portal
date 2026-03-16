@@ -89,7 +89,7 @@ export default function InvoicesPage() {
             onClick={() => setFilter(o.value)}
             className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
               filter === o.value
-                ? "bg-blue-600 text-white"
+                ? "bg-orange-500 text-white"
                 : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
             }`}
           >
@@ -134,7 +134,7 @@ export default function InvoicesPage() {
                       <select
                         value={inv.status}
                         onChange={(e) => changeStatus(inv.id, e.target.value)}
-                        className="text-xs border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="text-xs border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-orange-500"
                       >
                         <option value="draft">Concept</option>
                         <option value="sent">Verstuurd</option>
@@ -146,7 +146,7 @@ export default function InvoicesPage() {
                       <div className="flex items-center gap-3 justify-end">
                         <Link
                           href={`/admin/invoices/${inv.id}`}
-                          className="text-blue-600 hover:underline text-xs"
+                          className="text-orange-600 hover:underline text-xs"
                         >
                           Bekijken
                         </Link>

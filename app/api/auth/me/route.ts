@@ -6,7 +6,7 @@ export async function GET(req: NextRequest) {
   const session = await getUserFromRequest(req);
   if (!session) return NextResponse.json({ success: false }, { status: 401 });
 
-  const user = findUserById(session.id);
+  const user = await findUserById(session.id);
   if (!user) return NextResponse.json({ success: false }, { status: 401 });
 
   const { password: _pw, ...safe } = user;

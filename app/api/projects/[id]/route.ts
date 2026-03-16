@@ -7,7 +7,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   if (!session) return NextResponse.json({ success: false }, { status: 401 });
 
   const { id } = await params;
-  const project = findProjectById(Number(id));
+  const project = await findProjectById(Number(id));
   if (!project) return NextResponse.json({ success: false, error: "Project niet gevonden" }, { status: 404 });
 
   if (session.role === "client" && project.client_id !== session.id) {
@@ -25,7 +25,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
   const { id } = await params;
   const body = await req.json();
-  const updated = updateProject(Number(id), body);
+  const updated = await updateProject(Number(id), body);
   if (!updated) return NextResponse.json({ success: false, error: "Project niet gevonden" }, { status: 404 });
 
   return NextResponse.json({ success: true, project: updated });
@@ -38,7 +38,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   }
 
   const { id } = await params;
-  const ok = deleteProject(Number(id));
+  const ok = await deleteProject(Number(id));
   if (!ok) return NextResponse.json({ success: false, error: "Project niet gevonden" }, { status: 404 });
 
   return NextResponse.json({ success: true });

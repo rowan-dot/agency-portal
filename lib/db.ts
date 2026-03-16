@@ -1,5 +1,4 @@
-import fs from "fs";
-import path from "path";
+import { Redis } from "@upstash/redis";
 import bcrypt from "bcryptjs";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -73,76 +72,73 @@ interface Database {
   };
 }
 
-// ─── File path ────────────────────────────────────────────────────────────────
+// ─── Redis client ─────────────────────────────────────────────────────────────
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const DB_FILE = path.join(DATA_DIR, "db.json");
+const redis = new Redis({
+  url: process.env.UPSTASH_REDIS_REST_URL!,
+  token: process.env.UPSTASH_REDIS_REST_TOKEN!,
+});
+
+const DB_KEY = "webtijger_db";
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
 
-function initDb(): Database {
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+async function getDb(): Promise<Database> {
+  const data = await redis.get<Database>(DB_KEY);
+  if (data) return data;
 
-  if (!fs.existsSync(DB_FILE)) {
-    const adminPassword = bcrypt.hashSync("admin123", 10);
-    const seed: Database = {
-      users: [
-        {
-          id: 1,
-          email: "admin@bureau.nl",
-          password: adminPassword,
-          name: "Beheerder",
-          role: "admin",
-          created_at: new Date().toISOString(),
-        },
-      ],
-      projects: [],
-      invoices: [],
-      messages: [],
-      counters: {
-        users: 1,
-        projects: 0,
-        invoices: 0,
-        messages: 0,
-        invoice_seq: 0,
+  const adminPassword = bcrypt.hashSync("WebTijger@2026!xK9m", 10);
+  const seed: Database = {
+    users: [
+      {
+        id: 1,
+        email: "info@webtijger.nl",
+        password: adminPassword,
+        name: "WebTijger",
+        role: "admin",
+        created_at: new Date().toISOString(),
       },
-    };
-    fs.writeFileSync(DB_FILE, JSON.stringify(seed, null, 2));
-    return seed;
-  }
-
-  return JSON.parse(fs.readFileSync(DB_FILE, "utf-8")) as Database;
+    ],
+    projects: [],
+    invoices: [],
+    messages: [],
+    counters: {
+      users: 1,
+      projects: 0,
+      invoices: 0,
+      messages: 0,
+      invoice_seq: 0,
+    },
+  };
+  await redis.set(DB_KEY, seed);
+  return seed;
 }
 
-function saveDb(db: Database): void {
-  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
-}
-
-function getDb(): Database {
-  return initDb();
+async function saveDb(db: Database): Promise<void> {
+  await redis.set(DB_KEY, db);
 }
 
 // ─── Users ────────────────────────────────────────────────────────────────────
 
-export function findUserByEmail(email: string): User | undefined {
-  const db = getDb();
+export async function findUserByEmail(email: string): Promise<User | undefined> {
+  const db = await getDb();
   return db.users.find((u) => u.email.toLowerCase() === email.toLowerCase());
 }
 
-export function findUserById(id: number): User | undefined {
-  const db = getDb();
+export async function findUserById(id: number): Promise<User | undefined> {
+  const db = await getDb();
   return db.users.find((u) => u.id === id);
 }
 
-export function getAllClients(): User[] {
-  const db = getDb();
+export async function getAllClients(): Promise<User[]> {
+  const db = await getDb();
   return db.users.filter((u) => u.role === "client");
 }
 
-export function createUser(
+export async function createUser(
   data: Omit<User, "id" | "created_at" | "role"> & { role?: "admin" | "client" }
-): User {
-  const db = getDb();
+): Promise<User> {
+  const db = await getDb();
   const id = ++db.counters.users;
   const user: User = {
     id,
@@ -156,126 +152,126 @@ export function createUser(
     created_at: new Date().toISOString(),
   };
   db.users.push(user);
-  saveDb(db);
+  await saveDb(db);
   return user;
 }
 
-export function updateUser(id: number, data: Partial<Omit<User, "id" | "created_at">>): User | null {
-  const db = getDb();
+export async function updateUser(id: number, data: Partial<Omit<User, "id" | "created_at">>): Promise<User | null> {
+  const db = await getDb();
   const idx = db.users.findIndex((u) => u.id === id);
   if (idx === -1) return null;
   if (data.password) data.password = bcrypt.hashSync(data.password, 10);
   db.users[idx] = { ...db.users[idx], ...data };
-  saveDb(db);
+  await saveDb(db);
   return db.users[idx];
 }
 
-export function deleteUser(id: number): boolean {
-  const db = getDb();
+export async function deleteUser(id: number): Promise<boolean> {
+  const db = await getDb();
   const before = db.users.length;
   db.users = db.users.filter((u) => u.id !== id);
-  saveDb(db);
+  await saveDb(db);
   return db.users.length < before;
 }
 
 // ─── Projects ─────────────────────────────────────────────────────────────────
 
-export function getAllProjects(): Project[] {
-  const db = getDb();
+export async function getAllProjects(): Promise<Project[]> {
+  const db = await getDb();
   return db.projects;
 }
 
-export function getProjectsByClient(client_id: number): Project[] {
-  const db = getDb();
+export async function getProjectsByClient(client_id: number): Promise<Project[]> {
+  const db = await getDb();
   return db.projects.filter((p) => p.client_id === client_id);
 }
 
-export function findProjectById(id: number): Project | undefined {
-  const db = getDb();
+export async function findProjectById(id: number): Promise<Project | undefined> {
+  const db = await getDb();
   return db.projects.find((p) => p.id === id);
 }
 
-export function createProject(data: Omit<Project, "id" | "created_at">): Project {
-  const db = getDb();
+export async function createProject(data: Omit<Project, "id" | "created_at">): Promise<Project> {
+  const db = await getDb();
   const id = ++db.counters.projects;
   const project: Project = { ...data, id, created_at: new Date().toISOString() };
   db.projects.push(project);
-  saveDb(db);
+  await saveDb(db);
   return project;
 }
 
-export function updateProject(id: number, data: Partial<Omit<Project, "id" | "created_at">>): Project | null {
-  const db = getDb();
+export async function updateProject(id: number, data: Partial<Omit<Project, "id" | "created_at">>): Promise<Project | null> {
+  const db = await getDb();
   const idx = db.projects.findIndex((p) => p.id === id);
   if (idx === -1) return null;
   db.projects[idx] = { ...db.projects[idx], ...data };
-  saveDb(db);
+  await saveDb(db);
   return db.projects[idx];
 }
 
-export function deleteProject(id: number): boolean {
-  const db = getDb();
+export async function deleteProject(id: number): Promise<boolean> {
+  const db = await getDb();
   const before = db.projects.length;
   db.projects = db.projects.filter((p) => p.id !== id);
-  saveDb(db);
+  await saveDb(db);
   return db.projects.length < before;
 }
 
 // ─── Invoices ─────────────────────────────────────────────────────────────────
 
-export function getAllInvoices(): Invoice[] {
-  const db = getDb();
+export async function getAllInvoices(): Promise<Invoice[]> {
+  const db = await getDb();
   return db.invoices;
 }
 
-export function getInvoicesByClient(client_id: number): Invoice[] {
-  const db = getDb();
+export async function getInvoicesByClient(client_id: number): Promise<Invoice[]> {
+  const db = await getDb();
   return db.invoices.filter((i) => i.client_id === client_id);
 }
 
-export function findInvoiceById(id: number): Invoice | undefined {
-  const db = getDb();
+export async function findInvoiceById(id: number): Promise<Invoice | undefined> {
+  const db = await getDb();
   return db.invoices.find((i) => i.id === id);
 }
 
-export function nextInvoiceNumber(): string {
-  const db = getDb();
+export async function nextInvoiceNumber(): Promise<string> {
+  const db = await getDb();
   db.counters.invoice_seq++;
-  saveDb(db);
+  await saveDb(db);
   const year = new Date().getFullYear();
   return `${year}-${String(db.counters.invoice_seq).padStart(3, "0")}`;
 }
 
-export function createInvoice(data: Omit<Invoice, "id" | "created_at">): Invoice {
-  const db = getDb();
+export async function createInvoice(data: Omit<Invoice, "id" | "created_at">): Promise<Invoice> {
+  const db = await getDb();
   const id = ++db.counters.invoices;
   const invoice: Invoice = { ...data, id, created_at: new Date().toISOString() };
   db.invoices.push(invoice);
-  saveDb(db);
+  await saveDb(db);
   return invoice;
 }
 
-export function updateInvoice(id: number, data: Partial<Omit<Invoice, "id" | "created_at">>): Invoice | null {
-  const db = getDb();
+export async function updateInvoice(id: number, data: Partial<Omit<Invoice, "id" | "created_at">>): Promise<Invoice | null> {
+  const db = await getDb();
   const idx = db.invoices.findIndex((i) => i.id === id);
   if (idx === -1) return null;
   db.invoices[idx] = { ...db.invoices[idx], ...data };
-  saveDb(db);
+  await saveDb(db);
   return db.invoices[idx];
 }
 
-export function deleteInvoice(id: number): boolean {
-  const db = getDb();
+export async function deleteInvoice(id: number): Promise<boolean> {
+  const db = await getDb();
   const before = db.invoices.length;
   db.invoices = db.invoices.filter((i) => i.id !== id);
-  saveDb(db);
+  await saveDb(db);
   return db.invoices.length < before;
 }
 
 // ─── Messages ─────────────────────────────────────────────────────────────────
 
-export function getMessagesBetween(userId1: number, userId2: number): Message[] {
-  const db = getDb();
+export async function getMessagesBetween(userId1: number, userId2: number): Promise<Message[]> {
+  const db = await getDb();
   return db.messages
     .filter(
       (m) =>
@@ -285,37 +281,37 @@ export function getMessagesBetween(userId1: number, userId2: number): Message[] 
     .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
 }
 
-export function getAllMessages(): Message[] {
-  const db = getDb();
+export async function getAllMessages(): Promise<Message[]> {
+  const db = await getDb();
   return db.messages;
 }
 
-export function createMessage(data: Omit<Message, "id" | "created_at" | "read">): Message {
-  const db = getDb();
+export async function createMessage(data: Omit<Message, "id" | "created_at" | "read">): Promise<Message> {
+  const db = await getDb();
   const id = ++db.counters.messages;
   const message: Message = { ...data, id, read: false, created_at: new Date().toISOString() };
   db.messages.push(message);
-  saveDb(db);
+  await saveDb(db);
   return message;
 }
 
-export function markMessagesRead(toId: number, fromId: number): void {
-  const db = getDb();
+export async function markMessagesRead(toId: number, fromId: number): Promise<void> {
+  const db = await getDb();
   db.messages.forEach((m) => {
     if (m.to_id === toId && m.from_id === fromId) m.read = true;
   });
-  saveDb(db);
+  await saveDb(db);
 }
 
-export function countUnreadMessages(userId: number): number {
-  const db = getDb();
+export async function countUnreadMessages(userId: number): Promise<number> {
+  const db = await getDb();
   return db.messages.filter((m) => m.to_id === userId && !m.read).length;
 }
 
 // ─── Dashboard stats ──────────────────────────────────────────────────────────
 
-export function getDashboardStats() {
-  const db = getDb();
+export async function getDashboardStats() {
+  const db = await getDb();
   const clients = db.users.filter((u) => u.role === "client").length;
   const activeProjects = db.projects.filter(
     (p) => p.status === "in_progress" || p.status === "review"
