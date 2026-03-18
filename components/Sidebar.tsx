@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -70,20 +71,9 @@ export default function Sidebar({ userName }: SidebarProps) {
   return (
     <aside className="w-64 min-h-screen bg-slate-900 flex flex-col shrink-0">
       {/* Logo */}
-      <div className="px-6 py-6 border-b border-slate-800">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-orange-500 flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064" />
-            </svg>
-          </div>
-          <div>
-            <p className="text-white font-semibold text-sm leading-none">
-              {process.env.NEXT_PUBLIC_AGENCY_NAME ?? "WebBureau"}
-            </p>
-            <p className="text-slate-400 text-xs mt-0.5">Beheerder</p>
-          </div>
-        </div>
+      <div className="px-6 py-5 border-b border-slate-800">
+        <Image src="/logo.png" alt="WebTijger" width={160} height={60} className="object-contain" priority />
+        <p className="text-slate-400 text-xs mt-2">Beheerder</p>
       </div>
 
       {/* Nav */}

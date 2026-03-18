@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: process.env.NEXT_PUBLIC_AGENCY_NAME ?? "WebBureau Portal",
+  title: process.env.NEXT_PUBLIC_AGENCY_NAME ?? "WebTijger Portal",
   description: "Klantenportaal",
 };
 
